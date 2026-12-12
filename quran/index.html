@@ -2123,7 +2123,10 @@ function audAfter(g,my,u){prefetchNext(g);
  AUD.onended=()=>audEnded(g,my);audPrep(g,my)}
 /* sonraki ayeti ikinci calarda onceden yukle */
 async function audPrep(g,my){const n=audNextG(g);if(n<0||segOf(n))return;const list=await audUrlFor(n);if(my!=playTok)return;
- const o=AUD===AUDA?AUDB:AUDA;o.onended=null;try{o.pause()}catch(e){}o.src=list[0];o.preload="auto";try{o.load()}catch(e){}NX={g:n,el:o,my}}
+ /* sonraki ayeti tamamen indirip bellekte hazir tut: mobil tarayicilar preload'u yok sayiyor, gecis bekliyordu */
+ let src=list[0];
+ if(src.indexOf("http")==0){for(const u of list){if(u.indexOf("http")!=0)continue;try{const ac=window.AbortController?new AbortController():null,tm=setTimeout(()=>{try{ac&&ac.abort()}catch(e){}},12000);const r=await fetch(u,ac?{signal:ac.signal}:{});clearTimeout(tm);if(!r.ok)continue;const bl=await r.blob();if(my!=playTok)return;src=URL.createObjectURL(bl);try{if(window.caches)caches.open("ayet-ses").then(c=>c.put(u,new Response(bl))).catch(()=>{})}catch(e){}break}catch(e){if(my!=playTok)return}}}
+ const o=AUD===AUDA?AUDB:AUDA;o.onended=null;try{o.pause()}catch(e){}if(o._blob&&o._blob!=src){try{URL.revokeObjectURL(o._blob)}catch(e){}o._blob=null}if(src.indexOf("blob:")==0)o._blob=src;o.src=src;o.preload="auto";try{o.load()}catch(e){}NX={g:n,el:o,my}}
 function audEnded(g,my){if(my!=playTok)return;const n=audNextG(g);if(n<0){stopAudio();return}
  const nx=v.querySelector('[data-g="'+n+'"]'),fol=()=>{if(!nx)return;const e=nx.closest(".v")||nx;if(playSur>=0)vFollow(e);else{v.scrollTop=e.offsetTop-hh()-10;lastY=v.scrollTop}};
  if(NX&&NX.g==n&&NX.my==my&&NX.el.readyState>=2){const old=AUD,o=NX.el;NX=null;AUD=o;o._seg=null;const my2=++playTok;playG_=n;mpPaused=false;

@@ -1,0 +1,26 @@
+name: web
+# quran/ (web uygulamasi) icin sesli arama kutuphanesi ve modelini hazirlar
+on:
+  push:
+    branches: [main]
+    paths: ['quran/index.html', '_build/**', '.github/workflows/web.yml']
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: web, cancel-in-progress: false}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - shell: bash
+        run: |
+          set -e
+          B=$RUNNER_TEMP/b; mkdir -p $B; cp -r _build/. $B/; ln -s $GITHUB_WORKSPACE/quran $B/www
+          cd $B && npm install --silent --onnxruntime-node-install-cuda=skip && node scripts/prepare.js
+          cd $GITHUB_WORKSPACE
+          find quran/models -name '*.onnx' -size +95M -print -exec false {} + || { echo "100MB'tan buyuk dosya var"; exit 1; }
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add quran/vendor quran/models
+          git diff --cached --quiet && echo "degisiklik yok" || (git commit -qm "web: sesli arama dosyalari" && git push)

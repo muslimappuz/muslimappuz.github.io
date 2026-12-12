@@ -1,0 +1,8 @@
+@font-face{font-family:Amiri;font-weight:400;src:url(Amiri-Regular.ttf) format('truetype')}
+@font-face{font-family:Amiri;font-weight:700;src:url(Amiri-Bold.ttf) format('truetype')}
+@font-face{font-family:'Amiri Quran';src:url(AmiriQuran-Regular.ttf) format('truetype')}
+@font-face{font-family:QMedine;src:url(q-medine.woff) format('woff');font-display:swap}
+@font-face{font-family:QScheh;src:url(q-scheherazade.woff) format('woff');font-display:swap}
+@font-face{font-family:QNNaskh;src:url(q-notonesih.woff) format('woff');font-display:swap}
+@font-face{font-family:QIndopak;src:url(q-indopak.woff) format('woff');font-display:swap}
+@font-face{font-family:QNKufi;src:url(q-notokufi.woff) format('woff');font-display:swap}
